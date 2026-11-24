@@ -1,0 +1,165 @@
+# Токен Пользователя (Получаете при регистрации)
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJ0ZXN0QG1lZC5ydSIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzk1NDA5NzkwLCJleHAiOjE3OTYwMTQ1OTB9.uFFIC-YGUsbypOtJpy9OKBzhR7MwcyTcU1E1OkymXuM
+
+### Получить все задачи
+GET http://localhost:3000/api/tasks
+
+### Только диагностические задачи
+GET http://localhost:3000/api/tasks?type=diagnostic
+
+### Только тактические задачи
+GET http://localhost:3000/api/tasks?type=tactics
+
+### Задачи по неврологии (topic_id = 2)
+GET http://localhost:3000/api/tasks?topic=2
+
+### Сложные задачи (difficulty = 5)
+GET http://localhost:3000/api/tasks?difficulty=5
+
+### Комбинированный фильтр: диагностические по кардиологии
+GET http://localhost:3000/api/tasks?type=diagnostic&topic=1
+
+### ТЕСТ 1: Неврология - Диагностика (Задача 2)
+### Правильный ответ (полное совпадение)
+POST http://localhost:3000/api/tasks/2/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "caseId": 2,
+    "diagnosis": "Ишемический инсульт в бассейне левой средней мозговой артерии"
+  }
+}
+
+### Частичное совпадение (должно принять)
+POST http://localhost:3000/api/tasks/2/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "caseId": 2,
+    "diagnosis": "Ишемический инсульт"
+  }
+}
+
+### Неправильный ответ
+POST http://localhost:3000/api/tasks/2/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "caseId": 2,
+    "diagnosis": "Транзиторная ишемическая атака"
+  }
+}
+
+### ТЕСТ 2: Неврология - Тактика (Задача 7)
+### Все шаги правильные
+POST http://localhost:3000/api/tasks/7/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "steps": [
+      "Экстренная КТ головного мозга без контраста",
+      "Коагулограмма, глюкоза крови, общий анализ крови",
+      "При отсутствии противопоказаний — алтеплаза 0.9 мг/кг",
+      "Контроль АД, неврологического статуса каждые 15 минут"
+    ]
+  }
+}
+
+### Пропущен критический шаг (должно отклонить)
+POST http://localhost:3000/api/tasks/7/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "steps": [
+      "Экстренная КТ головного мозга без контраста",
+      "Наблюдение в течение суток",
+      "При отсутствии противопоказаний — алтеплаза 0.9 мг/кг"
+    ]
+  }
+}
+
+### Частично правильные шаги (должно дать partial score)
+POST http://localhost:3000/api/tasks/7/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "steps": [
+      "Экстренная КТ головного мозга без контраста",
+      "Коагулограмма, глюкоза крови",
+      "МРТ головного мозга",
+      "Консультация невролога"
+    ]
+  }
+}
+
+### ТЕСТ 3: Гастроэнтерология - Тактика (Задача 10)
+### Экстренная хирургия - правильный ответ
+POST http://localhost:3000/api/tasks/10/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "steps": [
+      "Инфузионная терапия, антибактериальная терапия, назогастральный зонд",
+      "Экстренная лапаротомия, ушивание перфоративной язвы",
+      "Санация и дренирование брюшной полости",
+      "Антибиотики, ИИП, контроль анализов"
+    ]
+  }
+}
+
+
+### ТЕСТ 4: Пульмонология - Диагностика (Задача 3)
+### Простой диагноз - правильное решение
+POST http://localhost:3000/api/tasks/3/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "caseId": 3,
+    "diagnosis": "Пневмония"
+  }
+}
+
+
+### ТЕСТ 5: Эндокринология - Тактика (Задача 9)
+### Диабетическая кетоацидоз - все шаги верны
+POST http://localhost:3000/api/tasks/9/submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "answer": {
+    "steps": [
+      "Физраствор 1-1.5 литра в первый час",
+      "Внутривенное введение инсулина 0.1 ЕД/кг/час",
+      "Мониторинг калия каждые 2 часа",
+      "Бикарбонат натрия только при pH < 6.9"
+    ]
+  }
+}
+
+
+### Проверка рейнтинга пользователя
+
+### Получение профиля (нужно добавить эндпоинт, но пока проверим через БД)
+GET http://localhost:3000/api/users/me
+Authorization: Bearer {{token}}
+
+### История моих решений
+GET http://localhost:3000/api/submissions/my
+Authorization: Bearer {{token}}
